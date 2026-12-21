@@ -3,27 +3,29 @@
 /* Palette validated (dataviz validator) on #fbfbf8 light and #141110 dark surfaces.
    Kind colours: earning green, spending orange, saving blue, investing purple. */
 @theme {
-  --color-bg: #fbfbf8;
+  --color-bg: #f3f4f6;
   --color-card: #ffffff;
-  --color-ink: #191514;
-  --color-ink-soft: #6f6a64;
-  --color-line: #e6e1da;
+  --color-ink: #15181d;
+  --color-ink-soft: #6b7280;
+  --color-line: #e3e5e9;
+  --color-hero: #1c2128;
   --color-income: #119c45;
   --color-expense: #ee5a00;
   --color-saving: #1e95ea;
   --color-investment: #6f2dbd;
   --color-danger: #d23b2a;
-  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-azeret), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f0d0c;
-    --color-card: #191514;
-    --color-ink: #f5efe8;
-    --color-ink-soft: #a49d95;
-    --color-line: #2c2725;
+    --color-bg: #0e1013;
+    --color-card: #17191d;
+    --color-ink: #e8eaed;
+    --color-ink-soft: #9aa0a8;
+    --color-line: #272b31;
+    --color-hero: #20242b;
     --color-income: #18b04f;
     --color-expense: #f2640c;
     --color-saving: #3c9ff2;
@@ -38,9 +40,6 @@ html {
 
 body {
   background-color: var(--color-bg);
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 16%, transparent) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 1;
@@ -48,29 +47,28 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border-2 border-ink bg-card p-4;
-    box-shadow: 4px 4px 0 var(--color-ink);
+    @apply rounded-2xl border border-line bg-card p-4;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
   }
   .card-flat {
     @apply rounded-2xl border border-line bg-card p-4;
   }
   .field {
-    @apply w-full rounded-xl border-2 border-line bg-card px-4 py-3 text-base outline-none focus:border-ink;
+    @apply w-full rounded-xl border border-line bg-card px-4 py-3 text-base outline-none focus:border-ink-soft;
   }
   .btn-primary {
-    @apply rounded-xl border-2 border-ink bg-ink px-4 py-3 font-semibold text-card active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50;
+    @apply rounded-xl bg-ink px-4 py-3 font-semibold text-card active:scale-[0.99] disabled:opacity-50;
   }
   .btn-ghost {
-    @apply rounded-xl border-2 border-line px-4 py-3 font-medium active:scale-[0.99];
+    @apply rounded-xl border border-line px-4 py-3 font-medium active:scale-[0.99];
   }
   .chip {
-    @apply rounded-full border-2 border-line bg-card px-3 py-1.5 text-sm whitespace-nowrap;
+    @apply rounded-full border border-line bg-card px-3 py-1.5 text-sm whitespace-nowrap;
   }
   .label {
-    @apply font-mono text-[11px] font-medium tracking-[0.18em] text-ink-soft uppercase;
+    @apply text-[11px] font-semibold tracking-[0.08em] text-ink-soft uppercase;
   }
   .display {
-    @apply font-extrabold tracking-tight;
-    text-shadow: 3px 3px 0 var(--color-ink);
+    @apply font-semibold tracking-tight;
   }
 }

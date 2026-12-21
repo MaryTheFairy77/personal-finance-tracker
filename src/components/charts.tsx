@@ -124,7 +124,7 @@ export function Donut({
           <text x={50} y={46} textAnchor="middle" className="fill-ink-soft font-mono" fontSize={6.5}>
             {shown ? shown.label.toUpperCase().slice(0, 16) : centerLabel.toUpperCase()}
           </text>
-          <text x={50} y={58} textAnchor="middle" className="fill-ink font-bold" fontSize={11}>
+          <text x={50} y={58} textAnchor="middle" className="fill-ink font-semibold" fontSize={11}>
             {money(shown ? shown.value : total)}
           </text>
           {shown && total > 0 && (
@@ -391,7 +391,7 @@ export function WealthArea({ months, saving, investment }: { months: string[]; s
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between">
-        <span className="text-2xl font-bold">{money(stackTop[i] ?? 0)}</span>
+        <span className="text-2xl font-semibold">{money(stackTop[i] ?? 0)}</span>
         <span className="font-mono text-xs text-ink-soft">by end {monthLabel(months[i] ?? months[0], true)}</span>
       </div>
       <svg

@@ -23,12 +23,12 @@ import {
   totalsFor,
 } from "@/lib/finance";
 
-function Section({ n, title, action, children }: { n: string; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, action, children }: { n?: string; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="card">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="label">
-          <span className="text-expense">{n}</span> {title}
+          {title}
         </h2>
         {action}
       </div>
@@ -81,28 +81,26 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <header className="flex items-center justify-between pt-2 font-mono text-[11px] tracking-[0.2em] text-ink-soft uppercase">
-        <span className="flex items-center gap-2">
-          MM <span className="inline-block h-0.5 w-6 bg-expense" /> Money Map
-        </span>
-        <button onClick={signOut} className="underline underline-offset-4">
+      <header className="flex items-center justify-between pt-2">
+        <div>
+          <p className="text-sm text-ink-soft">{name ? `Hi ${name[0].toUpperCase()}${name.slice(1)}` : "Money Map"}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+        </div>
+        <button onClick={signOut} className="text-xs text-ink-soft underline underline-offset-4">
           Sign out
         </button>
       </header>
 
-      <div>
-        <p className="display text-4xl leading-none text-income">Hi{name ? `, ${name[0].toUpperCase()}${name.slice(1)}` : ""}.</p>
-        <div className="mt-3 flex items-center justify-between">
-          <MonthSwitcher month={month} onChange={setMonth} />
-        </div>
+      <div className="flex justify-center">
+        <MonthSwitcher month={month} onChange={setMonth} />
       </div>
 
       {error && <p className="card text-sm text-danger">Couldn&apos;t load data: {error}</p>}
 
       {/* Hero */}
-      <section className="card" style={{ background: "var(--color-ink)", color: "var(--color-card)", boxShadow: "4px 4px 0 var(--color-expense)" }}>
-        <p className="font-mono text-[11px] tracking-[0.18em] uppercase opacity-70">Unallocated · {monthLabel(month, true)}</p>
-        <p className="mt-1 text-5xl font-extrabold tabular-nums">{money(leftOver)}</p>
+      <section className="card" style={{ background: "var(--color-hero)", color: "#f3f4f6", borderColor: "transparent" }}>
+        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase opacity-60">Unallocated · {monthLabel(month, true)}</p>
+        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{money(leftOver)}</p>
         <div className="mt-4 [&_*]:!text-inherit">
           <Ribbon
             parts={[
@@ -115,22 +113,22 @@ export default function Dashboard() {
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
           <div>
-            <p className="font-mono text-[10px] tracking-widest uppercase opacity-60">Earned</p>
-            <p className="font-bold">{money(t.income)}</p>
+            <p className="text-[10px] font-medium tracking-wider uppercase opacity-60">Earned</p>
+            <p className="font-semibold">{money(t.income)}</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] tracking-widest uppercase opacity-60">Save rate</p>
-            <p className="font-bold">{saveRate === null ? "–" : `${Math.round(saveRate * 100)}%`}</p>
+            <p className="text-[10px] font-medium tracking-wider uppercase opacity-60">Save rate</p>
+            <p className="font-semibold">{saveRate === null ? "–" : `${Math.round(saveRate * 100)}%`}</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] tracking-widest uppercase opacity-60">Spend rate</p>
-            <p className="font-bold">{t.income > 0 ? `${Math.round((t.expense / t.income) * 100)}%` : "–"}</p>
+            <p className="text-[10px] font-medium tracking-wider uppercase opacity-60">Spend rate</p>
+            <p className="font-semibold">{t.income > 0 ? `${Math.round((t.expense / t.income) * 100)}%` : "–"}</p>
           </div>
         </div>
       </section>
 
       {duePlan.length > 0 && (
-        <section className="card p-0" style={{ boxShadow: "4px 4px 0 var(--color-investment)" }}>
+        <section className="card p-0" style={{ borderLeft: "3px solid var(--color-investment)" }}>
           <div className="flex items-center justify-between px-4 pt-4 pb-1">
             <h2 className="label">Plan steps due</h2>
             <Link href="/plan" className="text-sm text-ink-soft underline underline-offset-4">
@@ -151,14 +149,14 @@ export default function Dashboard() {
           const m = KIND_META[k];
           const delta = t[k] - prev[k];
           return (
-            <Link key={k} href={`/history?kind=${k}`} className="card block p-3" style={{ boxShadow: `4px 4px 0 ${m.color}` }}>
+            <Link key={k} href={`/history?kind=${k}`} className="card block p-3">
               <p className="label flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: m.color }} />
                 {m.label}
               </p>
-              <p className="mt-1 text-xl font-bold tabular-nums">{money(t[k])}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums">{money(t[k])}</p>
               <Sparkline values={data.series[k].slice(-6)} color={m.color} />
-              <p className="mt-1 font-mono text-[10px] text-ink-soft">
+              <p className="mt-1 text-[11px] text-ink-soft">
                 {delta === 0 ? "= " : delta > 0 ? "▲ " : "▼ "}
                 {money(Math.abs(delta))} vs {monthLabel(shiftMonth(month, -1), true)}
               </p>

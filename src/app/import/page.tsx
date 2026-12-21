@@ -73,7 +73,7 @@ export default function ImportPage() {
   return (
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Import statement</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Import statement</h1>
         <Link href="/history" className="text-sm text-ink-soft underline underline-offset-4">
           Cancel
         </Link>
