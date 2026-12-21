@@ -153,13 +153,13 @@ function AddForm({ existing, initialKind }: { existing?: Transaction; initialKin
         </label>
       </div>
 
-      {err && <p className="text-sm text-[#d23b2a]">{err}</p>}
+      {err && <p className="text-sm text-danger">{err}</p>}
 
       <button disabled={!valid || busy} className="btn-primary w-full" style={{ background: meta.color, color: "white" }}>
         {busy ? "Saving…" : `${existing ? "Save" : meta.verb} ${valid ? `R${parsed.toLocaleString("en-ZA")}` : ""}`}
       </button>
       {existing && (
-        <button type="button" onClick={remove} disabled={busy} className="btn-ghost w-full text-[#d23b2a]">
+        <button type="button" onClick={remove} disabled={busy} className="btn-ghost w-full text-danger">
           Delete entry
         </button>
       )}

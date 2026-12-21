@@ -207,12 +207,12 @@ function GoalForm({
         </div>
       )}
 
-      {err && <p className="text-sm text-[#d23b2a]">{err}</p>}
+      {err && <p className="text-sm text-danger">{err}</p>}
       <button disabled={!valid || busy} className="btn-primary w-full">
         {busy ? "Saving…" : "Save goal"}
       </button>
       {onDelete && (
-        <button type="button" onClick={onDelete} className="btn-ghost w-full text-[#d23b2a]">
+        <button type="button" onClick={onDelete} className="btn-ghost w-full text-danger">
           Delete goal
         </button>
       )}

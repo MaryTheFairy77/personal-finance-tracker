@@ -162,7 +162,7 @@ function PlanItemForm({ onDone }: { onDone: () => void }) {
       <p className="text-xs text-ink-soft">
         {n > 1 ? `Creates ${n} monthly steps, ${fmtDate(due)} to ${fmtDate(addMonths(due, n - 1))}.` : "One-off step."}
       </p>
-      {err && <p className="text-sm text-[#d23b2a]">{err}</p>}
+      {err && <p className="text-sm text-danger">{err}</p>}
       <button disabled={!valid || busy} className="btn-primary w-full">
         {busy ? "Saving…" : "Save"}
       </button>
@@ -200,7 +200,7 @@ function AllocationCard() {
               <span className="tabular-nums">
                 {money(amount)} · {Math.round(actual)}% <span className="text-ink-soft">/ {a.target_pct}%</span>
                 {editing && (
-                  <button onClick={() => deleteAllocation(a.id)} className="ml-2 text-[#d23b2a]">
+                  <button onClick={() => deleteAllocation(a.id)} className="ml-2 text-danger">
                     ✕
                   </button>
                 )}
@@ -287,7 +287,7 @@ function TfsaCard() {
             <div className="mt-1 h-2.5 rounded-full" style={{ background: KIND_META.saving.soft }}>
               <div
                 className="h-full rounded-full"
-                style={{ width: `${Math.min(100, (b.used / b.limit) * 100)}%`, background: b.used > b.limit ? "#d23b2a" : KIND_META.saving.color }}
+                style={{ width: `${Math.min(100, (b.used / b.limit) * 100)}%`, background: b.used > b.limit ? "var(--color-danger)" : KIND_META.saving.color }}
               />
             </div>
             <p className="mt-0.5 text-xs text-ink-soft">

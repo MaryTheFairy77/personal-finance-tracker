@@ -6,11 +6,17 @@ export const KIND_META: Record<
   Kind,
   { label: string; verb: string; color: string; soft: string; emoji: string }
 > = {
-  income: { label: "Earning", verb: "Earned", color: "#0f9d76", soft: "#e3f6ef", emoji: "💼" },
-  expense: { label: "Spending", verb: "Spent", color: "#e0573b", soft: "#fdebe6", emoji: "🛒" },
-  saving: { label: "Saving", verb: "Saved", color: "#2f6fdb", soft: "#e6eefc", emoji: "🏦" },
-  investment: { label: "Investing", verb: "Invested", color: "#7a4fd6", soft: "#efe8fb", emoji: "📈" },
+  income: { label: "Earning", verb: "Earned", color: "var(--color-income)", soft: "color-mix(in oklab, var(--color-income) 16%, transparent)", emoji: "💼" },
+  expense: { label: "Spending", verb: "Spent", color: "var(--color-expense)", soft: "color-mix(in oklab, var(--color-expense) 16%, transparent)", emoji: "🛒" },
+  saving: { label: "Saving", verb: "Saved", color: "var(--color-saving)", soft: "color-mix(in oklab, var(--color-saving) 16%, transparent)", emoji: "🏦" },
+  investment: { label: "Investing", verb: "Invested", color: "var(--color-investment)", soft: "color-mix(in oklab, var(--color-investment) 16%, transparent)", emoji: "📈" },
 };
+
+/** n-th shade of a kind's colour, for categories inside one kind (darkest = biggest). */
+export function shade(kind: Kind, i: number, n: number): string {
+  const pct = n <= 1 ? 100 : Math.round(100 - (i / (n - 1)) * 62);
+  return `color-mix(in oklab, ${KIND_META[kind].color} ${pct}%, var(--color-card))`;
+}
 
 export const DEFAULT_CATEGORIES: Record<Kind, string[]> = {
   income: ["Salary", "Tutoring", "Freelance", "Bursary", "Gifts", "Other"],
@@ -25,10 +31,11 @@ export const DEFAULT_CATEGORIES: Record<Kind, string[]> = {
     "Health",
     "Education",
     "Entertainment",
+    "Bank fees",
     "Other",
   ],
-  saving: ["Emergency fund", "Travel", "General", "Other"],
-  investment: ["TFSA", "ETFs", "Shares", "Retirement annuity", "Crypto", "Other"],
+  saving: ["TargetSave", "Emergency fund", "Travel", "General", "Other"],
+  investment: ["STXWIS", "27FOUR BAL", "STXSHA", "TFSA", "ETFs", "Shares", "Retirement annuity", "Crypto", "Other"],
 };
 
 export type Transaction = {

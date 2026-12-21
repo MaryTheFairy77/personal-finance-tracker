@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                   {item.label}
                   {item.href === "/plan" && dueCount > 0 && (
-                    <span className="absolute top-1 right-[calc(50%-18px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0573b] px-1 text-[10px] font-bold text-white">
+                    <span className="absolute top-1 right-[calc(50%-18px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-expense px-1 text-[10px] font-bold text-white">
                       {dueCount}
                     </span>
                   )}

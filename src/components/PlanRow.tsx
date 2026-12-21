@@ -45,7 +45,7 @@ export function PlanRow({ item }: { item: PlanItem }) {
         </button>
         <div className="min-w-0 flex-1">
           <p className={`truncate font-medium ${item.done_on ? "text-ink-soft line-through" : ""}`}>{item.title}</p>
-          <p className={`text-xs ${overdue ? "font-medium text-[#d23b2a]" : "text-ink-soft"}`}>
+          <p className={`text-xs ${overdue ? "font-medium text-danger" : "text-ink-soft"}`}>
             {item.done_on ? `Done ${fmtDate(item.done_on)}` : `${overdue ? "Was due" : "Due"} ${fmtDate(item.due_on)}`} · {item.category}
           </p>
         </div>
@@ -74,7 +74,7 @@ export function PlanRow({ item }: { item: PlanItem }) {
           </button>
           <button
             onClick={() => window.confirm("Delete this step?") && run(() => deletePlanItem(item.id))}
-            className="px-2 text-sm text-[#d23b2a]"
+            className="px-2 text-sm text-danger"
           >
             Delete
           </button>

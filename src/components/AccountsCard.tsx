@@ -65,7 +65,7 @@ export function AccountsCard() {
                   await deleteNote(editing.id!);
                   setEditing(null);
                 }}
-                className="btn-ghost text-[#d23b2a]"
+                className="btn-ghost text-danger"
               >
                 Delete
               </button>

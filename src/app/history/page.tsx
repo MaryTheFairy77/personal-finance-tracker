@@ -53,9 +53,14 @@ function History() {
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">History</h1>
-        <button onClick={exportCsv} disabled={!rows.length} className="text-sm text-ink-soft underline underline-offset-4">
-          Export CSV
-        </button>
+        <div className="flex gap-3 text-sm text-ink-soft">
+          <Link href="/import" className="underline underline-offset-4">
+            Import
+          </Link>
+          <button onClick={exportCsv} disabled={!rows.length} className="underline underline-offset-4">
+            Export
+          </button>
+        </div>
       </div>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">

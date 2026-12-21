@@ -27,7 +27,7 @@ export function GoalBar({ p, onClick }: { p: GoalProgress; onClick?: () => void 
   const meta = KIND_META[p.goal.kind];
   const pct = Math.min(100, p.ratio * 100);
   const bad = p.status === "over" || p.status === "behind";
-  const fill = p.status === "over" ? "#d23b2a" : meta.color;
+  const fill = p.status === "over" ? "var(--color-danger)" : meta.color;
   return (
     <button onClick={onClick} className="block w-full text-left" disabled={!onClick}>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
@@ -43,7 +43,7 @@ export function GoalBar({ p, onClick }: { p: GoalProgress; onClick?: () => void 
         )}
       </div>
       <div className="mt-1 flex justify-between text-xs">
-        <span className={bad ? "font-medium text-[#d23b2a]" : "text-ink-soft"}>{STATUS_TEXT[p.status]}</span>
+        <span className={bad ? "font-medium text-danger" : "text-ink-soft"}>{STATUS_TEXT[p.status]}</span>
         <span className="text-ink-soft">{p.hint}</span>
       </div>
     </button>

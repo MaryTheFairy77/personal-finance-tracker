@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Azeret_Mono, Lexend } from "next/font/google";
 import "./globals.css";
 import { FinanceProvider } from "@/components/FinanceProvider";
 import { AppShell } from "@/components/AppShell";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
+const azeret = Azeret_Mono({ variable: "--font-azeret", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Money Map",
@@ -18,14 +19,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f3ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0d0c" },
   ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-ZA" className={inter.variable}>
+    <html lang="en-ZA" className={`${lexend.variable} ${azeret.variable}`}>
       <body className="antialiased">
         <FinanceProvider>
           <AppShell>{children}</AppShell>

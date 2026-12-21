@@ -31,6 +31,7 @@ type FinanceState = {
   saveSettings: (s: Settings) => Promise<void>;
   reload: () => Promise<void>;
   saveTransaction: (tx: NewTransaction, id?: string) => Promise<void>;
+  importTransactions: (rows: NewTransaction[]) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
   saveGoal: (goal: NewGoal, id?: string) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
@@ -99,6 +100,19 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_DEMO === "1") {
+      import("@/lib/demo").then(({ demoData }) => {
+        const d = demoData();
+        setSession({ user: { id: "demo", email: "mary.demo@example.com" } } as unknown as Session);
+        setTransactions(d.tx);
+        setGoals(d.goals);
+        setNotes(d.notes);
+        setAllocations(d.allocations);
+        setPlanItems(d.planItems);
+        setAuthReady(true);
+      });
+      return;
+    }
     const supabase = getSupabase();
     let currentUser: string | undefined;
     // INITIAL_SESSION fires straight away, so this also covers the first load.
@@ -142,6 +156,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             ? await supabase.from("finance_transactions").update(tx).eq("id", id)
             : await supabase.from("finance_transactions").insert(tx),
         );
+        await reload();
+      },
+      importTransactions: async (rows) => {
+        for (let i = 0; i < rows.length; i += 500) {
+          check(await supabase.from("finance_transactions").insert(rows.slice(i, i + 500)));
+        }
         await reload();
       },
       deleteTransaction: async (id) => {
