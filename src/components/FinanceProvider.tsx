@@ -15,6 +15,8 @@ type FinanceState = {
   loading: boolean;
   error: string | null;
   transactions: Transaction[];
+  /** transactions minus the ones flagged "leave out of stats" */
+  statTransactions: Transaction[];
   goals: Goal[];
   notes: Note[];
   saveNote: (note: { title: string; body: string }, id?: string) => Promise<void>;
@@ -71,7 +73,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     const [txRes, goalRes, noteRes, planRes, allocRes, setRes] = await Promise.all([
       supabase
         .from("finance_transactions")
-        .select("id, kind, amount, category, note, occurred_on, created_at")
+        .select("id, kind, amount, category, note, occurred_on, created_at, exclude_from_stats")
         .order("occurred_on", { ascending: false })
         .order("created_at", { ascending: false }),
       supabase.from("finance_goals").select("*").order("created_at", { ascending: true }),
@@ -148,6 +150,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       transactions,
+      statTransactions: transactions.filter((t) => !t.exclude_from_stats),
       goals,
       reload,
       saveTransaction: async (tx, id) => {

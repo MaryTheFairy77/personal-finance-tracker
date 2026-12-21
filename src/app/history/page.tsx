@@ -103,6 +103,9 @@ function History() {
                     <p className="truncate font-medium">{t.category}</p>
                     <div className="mt-0.5 flex items-center gap-2">
                       <KindPill kind={t.kind} />
+                      {t.exclude_from_stats && (
+                        <span className="shrink-0 rounded-full border border-line px-1.5 text-[10px] text-ink-soft">not in stats</span>
+                      )}
                       {t.note && <span className="truncate text-xs text-ink-soft">{t.note}</span>}
                     </div>
                   </div>

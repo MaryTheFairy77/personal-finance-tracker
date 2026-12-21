@@ -36,6 +36,7 @@ function AddForm({ existing, initialKind }: { existing?: Transaction; initialKin
   const [custom, setCustom] = useState("");
   const [date, setDate] = useState(existing?.occurred_on ?? todayISO());
   const [note, setNote] = useState(existing?.note ?? "");
+  const [excluded, setExcluded] = useState(existing?.exclude_from_stats ?? false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -58,7 +59,7 @@ function AddForm({ existing, initialKind }: { existing?: Transaction; initialKin
     setErr(null);
     try {
       await saveTransaction(
-        { kind, amount: Math.round(parsed * 100) / 100, category: chosenCategory, note: note.trim() || null, occurred_on: date },
+        { kind, amount: Math.round(parsed * 100) / 100, category: chosenCategory, note: note.trim() || null, occurred_on: date, exclude_from_stats: excluded },
         existing?.id,
       );
       router.push(existing ? "/history" : "/");
@@ -152,6 +153,11 @@ function AddForm({ existing, initialKind }: { existing?: Transaction; initialKin
           <input placeholder="Optional" value={note} onChange={(e) => setNote(e.target.value)} className="field mt-1" maxLength={200} />
         </label>
       </div>
+
+      <label className="flex items-center gap-2 text-sm text-ink-soft">
+        <input type="checkbox" checked={excluded} onChange={(e) => setExcluded(e.target.checked)} />
+        Leave out of charts and totals (still shows in History)
+      </label>
 
       {err && <p className="text-sm text-danger">{err}</p>}
 

@@ -39,7 +39,7 @@ function Section({ title, action, children }: { n?: string; title: string; actio
 }
 
 export default function Dashboard() {
-  const { transactions, goals, planItems, error, signOut, session } = useFinance();
+  const { statTransactions: transactions, goals, planItems, error, signOut, session } = useFinance();
   const [month, setMonth] = useState(monthKey(new Date()));
   const [donutKind, setDonutKind] = useState<Kind>("expense");
   const [heatKind, setHeatKind] = useState<Kind>("expense");

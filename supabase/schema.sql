@@ -112,3 +112,6 @@ create policy "own allocations" on public.finance_allocations for all to authent
 drop policy if exists "own settings" on public.finance_settings;
 create policy "own settings" on public.finance_settings for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Kept in History but left out of charts, totals and goals.
+alter table public.finance_transactions add column if not exists exclude_from_stats boolean not null default false;

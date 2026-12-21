@@ -46,6 +46,8 @@ export type Transaction = {
   note: string | null;
   occurred_on: string; // YYYY-MM-DD
   created_at: string;
+  /** Kept in History but left out of charts, totals and goals (e.g. a one-off family transfer). */
+  exclude_from_stats?: boolean;
 };
 
 export type Goal = {

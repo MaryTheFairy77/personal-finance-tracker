@@ -27,7 +27,7 @@ const blank = (): Draft => ({
 });
 
 export default function GoalsPage() {
-  const { goals, transactions, saveGoal, deleteGoal } = useFinance();
+  const { goals, statTransactions: transactions, saveGoal, deleteGoal } = useFinance();
   const [editing, setEditing] = useState<{ id?: string; draft: Draft } | null>(null);
   const month = monthKey(new Date());
 
