@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useFinance } from "./FinanceProvider";
+import { LoginScreen } from "./LoginScreen";
+
+const NAV = [
+  { href: "/", label: "Home", icon: "◔" },
+  { href: "/history", label: "History", icon: "☰" },
+  { href: "/add", label: "Add", icon: "+" },
+  { href: "/goals", label: "Goals", icon: "◎" },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { session, authReady } = useFinance();
+  const pathname = usePathname();
+
+  if (!authReady) {
+    return <div className="flex min-h-dvh items-center justify-center text-sm text-ink-soft">Loading…</div>;
+  }
+  if (!session) return <LoginScreen />;
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+      <main className="flex-1 px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">{children}</main>
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+        <ul className="mx-auto grid max-w-md grid-cols-4">
+          {NAV.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const isAdd = item.href === "/add";
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+                    active ? "text-ink" : "text-ink-soft"
+                  }`}
+                >
+                  <span
+                    className={
+                      isAdd
+                        ? "flex h-9 w-9 items-center justify-center rounded-full bg-ink text-xl leading-none text-card"
+                        : "flex h-9 items-center text-xl leading-none"
+                    }
+                    aria-hidden
+                  >
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

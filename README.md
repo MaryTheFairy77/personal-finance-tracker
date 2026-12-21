@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Money Map
 
-## Getting Started
+A phone-first personal finance tracker. Log what you **earn, spend, save and invest**, set monthly or running-total goals, and see how each month compares with your targets.
 
-First, run the development server:
+Built with Next.js (App Router), Tailwind CSS and Supabase (auth + Postgres with row level security). Deployed on Vercel. Add it to your phone's home screen to use it like an app.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Quick add with big amount input and category chips (four kinds: earning, spending, saving, investing)
+- Dashboard: unallocated money this month, savings rate, month-on-month change, spending by category, 6-month trend
+- Goals: monthly caps (spending) or targets (saving, investing, earning), optionally per category, plus running-total goals with deadlines and a required-per-month hint
+- History with filters, search, edit/delete and CSV export
+- Amounts in South African rand (ZAR)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Run `supabase/schema.sql` in your Supabase project's SQL editor.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+3. `npm install && npm run dev`
+4. On Vercel, set the same two environment variables.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+After creating your own account, turn off new sign-ups in Supabase (Authentication → Sign In / Providers → "Allow new users to sign up") so the app stays personal. Row level security already keeps every user to their own rows.
