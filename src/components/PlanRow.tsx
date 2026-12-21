@@ -31,7 +31,13 @@ export function PlanRow({ item }: { item: PlanItem }) {
         <button
           aria-label={item.done_on ? "Mark not done" : "Mark done"}
           disabled={busy}
-          onClick={() => (item.done_on ? run(() => undoPlanItem(item)) : setConfirming(!confirming))}
+          onClick={() =>
+            item.done_on
+              ? run(() => undoPlanItem(item))
+              : item.amount === 0
+                ? run(() => completePlanItem(item, 0))
+                : setConfirming(!confirming)
+          }
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm text-white"
           style={{ borderColor: meta.color, background: item.done_on ? meta.color : "transparent" }}
         >
@@ -43,9 +49,11 @@ export function PlanRow({ item }: { item: PlanItem }) {
             {item.done_on ? `Done ${fmtDate(item.done_on)}` : `${overdue ? "Was due" : "Due"} ${fmtDate(item.due_on)}`} · {item.category}
           </p>
         </div>
-        <span className="shrink-0 font-semibold tabular-nums" style={{ color: meta.color }}>
-          {money(item.amount)}
-        </span>
+        {item.amount > 0 && (
+          <span className="shrink-0 font-semibold tabular-nums" style={{ color: meta.color }}>
+            {money(item.amount)}
+          </span>
+        )}
       </div>
       {confirming && (
         <div className="mt-3 flex items-center gap-2">

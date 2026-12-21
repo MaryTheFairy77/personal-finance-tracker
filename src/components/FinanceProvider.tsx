@@ -189,6 +189,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         setPlanItems((all) => all.filter((p) => p.id !== id));
       },
       completePlanItem: async (item, amount, date = todayISO()) => {
+        if (amount <= 0) {
+          // Reminder-only step (e.g. "cancel the recurring order"): nothing to log.
+          check(await supabase.from("finance_plan_items").update({ done_on: date }).eq("id", item.id));
+          await reload();
+          return;
+        }
         const tx = await supabase
           .from("finance_transactions")
           .insert({ kind: item.kind, amount, category: item.category, note: item.title, occurred_on: date })

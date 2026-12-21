@@ -70,7 +70,8 @@ create table if not exists public.finance_plan_items (
   title text not null,
   kind text not null default 'investment' check (kind in ('income', 'expense', 'saving', 'investment')),
   category text not null,
-  amount numeric(14, 2) not null check (amount > 0),
+  -- 0 means a reminder-only step (nothing is logged when ticked)
+  amount numeric(14, 2) not null check (amount >= 0),
   due_on date not null,
   done_on date,
   transaction_id uuid references public.finance_transactions (id) on delete set null,
