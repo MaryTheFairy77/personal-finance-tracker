@@ -42,7 +42,11 @@ type FinanceState = {
   /** last balance the user typed in; kept on their auth profile */
   anchor: Anchor | null;
   saveBalance: (amount: number) => Promise<void>;
+  /** zakat owed for the lunar year starting on `from` */
+  zakat: Zakat | null;
+  saveZakat: (z: Zakat) => Promise<void>;
 };
+export type Zakat = { due: number; from: string };
 
 const FinanceContext = createContext<FinanceState | null>(null);
 
@@ -70,6 +74,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [allocations, setAllocations] = useState<Allocation[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [demoAnchor, setDemoAnchor] = useState<Anchor | null>(null);
+  const [demoZakat, setDemoZakat] = useState<Zakat | null>(null);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
@@ -155,6 +160,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         const balance = { amount, date: todayISO(), at: new Date().toISOString() };
         if (process.env.NEXT_PUBLIC_DEMO === "1") return setDemoAnchor(balance);
         check(await supabase.auth.updateUser({ data: { balance } }));
+      },
+      zakat: demoZakat ?? (session?.user.user_metadata?.zakat as Zakat | undefined) ?? null,
+      saveZakat: async (zakat) => {
+        if (process.env.NEXT_PUBLIC_DEMO === "1") return setDemoZakat(zakat);
+        check(await supabase.auth.updateUser({ data: { zakat } }));
       },
       session,
       authReady,
@@ -268,7 +278,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut();
       },
     };
-  }, [session, authReady, loading, error, transactions, goals, notes, planItems, allocations, settings, demoAnchor, reload]);
+  }, [session, authReady, loading, error, transactions, goals, notes, planItems, allocations, settings, demoAnchor, demoZakat, reload]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }

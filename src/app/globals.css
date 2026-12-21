@@ -13,6 +13,7 @@
   --color-ess: #b8860b;
   --color-lux: #d63a40;
   --color-subs: #bd2f86;
+  --color-give: #15803d;
   --color-expense: #ee5a00;
   --color-saving: #1e95ea;
   --color-investment: #6f2dbd;
@@ -33,6 +34,7 @@ html:not(.light) {
     --color-ess: #d9a92c;
     --color-lux: #e5484d;
     --color-subs: #d6409f;
+    --color-give: #22a35a;
     --color-expense: #f2640c;
     --color-saving: #3c9ff2;
     --color-investment: #9a5cf0;

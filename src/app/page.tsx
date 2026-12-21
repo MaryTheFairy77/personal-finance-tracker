@@ -8,6 +8,7 @@ import { useFinance } from "@/components/FinanceProvider";
 import { Hero, Visuals } from "@/components/home";
 import { PlanRow } from "@/components/PlanRow";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ZakatCard } from "@/components/ZakatCard";
 import { todayISO } from "@/lib/finance";
 import { model, range, shift, toDate, type Period } from "@/lib/strata";
 
@@ -68,6 +69,7 @@ export default function Home() {
         </section>
       )}
 
+      <ZakatCard />
       <Visuals {...props} />
       <AccountsCard />
     </div>

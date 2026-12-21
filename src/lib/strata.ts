@@ -1,17 +1,18 @@
 import type { PlanItem, Transaction } from "./finance";
 
 /** Spending-first colour groups. Earning is a neutral baseline. */
-export type Stratum = "earn" | "ess" | "food" | "lux" | "subs" | "sav" | "inv";
+export type Stratum = "earn" | "ess" | "food" | "lux" | "subs" | "give" | "sav" | "inv";
 export const STRATA: Record<Stratum, { label: string; color: string }> = {
   earn: { label: "Earning", color: "var(--color-income)" },
   ess: { label: "Essentials", color: "var(--color-ess)" },
   food: { label: "Food", color: "var(--color-expense)" },
   lux: { label: "Luxuries", color: "var(--color-lux)" },
   subs: { label: "Subscriptions", color: "var(--color-subs)" },
+  give: { label: "Charity", color: "var(--color-give)" },
   sav: { label: "Saving", color: "var(--color-saving)" },
   inv: { label: "Investing", color: "var(--color-investment)" },
 };
-export const SPEND: Stratum[] = ["ess", "food", "lux", "subs"];
+export const SPEND: Stratum[] = ["ess", "food", "lux", "subs", "give"];
 export const OUT: Stratum[] = [...SPEND, "sav", "inv"];
 
 const LUXURY = ["Shopping", "Travel", "Entertainment", "Personal care", "Card purchase", "Other"];
@@ -21,6 +22,7 @@ export function stratum(t: Pick<Transaction, "kind" | "category">): Stratum {
   if (t.kind === "investment") return "inv";
   if (t.category === "Eating out") return "food";
   if (t.category === "Subscriptions") return "subs";
+  if (["Charity", "Zakat", "Sadaqah"].includes(t.category)) return "give";
   return LUXURY.includes(t.category) ? "lux" : "ess";
 }
 
