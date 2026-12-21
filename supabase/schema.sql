@@ -47,3 +47,18 @@ create policy "own goals" on public.finance_goals
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- Account reminders (e.g. which username an investing account uses, plus a password
+-- HINT). Never store real passwords here.
+create table if not exists public.finance_notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title text not null,
+  body text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists finance_notes_user_idx on public.finance_notes (user_id);
+alter table public.finance_notes enable row level security;
+drop policy if exists "own notes" on public.finance_notes;
+create policy "own notes" on public.finance_notes for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AccountsCard } from "@/components/AccountsCard";
 import { useFinance } from "@/components/FinanceProvider";
 import { GoalBar, MonthSwitcher } from "@/components/ui";
 import {
@@ -170,6 +171,8 @@ export default function Dashboard() {
           ))}
         </div>
       </section>
+
+      <AccountsCard />
     </div>
   );
 }

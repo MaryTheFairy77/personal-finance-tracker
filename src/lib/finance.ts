@@ -53,6 +53,13 @@ export type Goal = {
   created_at: string;
 };
 
+export type Note = {
+  id: string;
+  title: string;
+  body: string;
+  created_at: string;
+};
+
 const zar = new Intl.NumberFormat("en-ZA", {
   style: "currency",
   currency: "ZAR",
