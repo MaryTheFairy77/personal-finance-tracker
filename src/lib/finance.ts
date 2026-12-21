@@ -195,3 +195,69 @@ export function goalProgress(goal: Goal, txs: Transaction[], month: string, toda
   }
   return { goal, actual, ratio, status, hint, pace };
 }
+
+export type PlanItem = {
+  id: string;
+  title: string;
+  kind: Kind;
+  category: string;
+  amount: number;
+  due_on: string;
+  done_on: string | null;
+  transaction_id: string | null;
+  created_at: string;
+};
+
+export type Allocation = {
+  id: string;
+  ticker: string;
+  label: string | null;
+  target_pct: number;
+  tfsa: boolean;
+  created_at: string;
+};
+
+export type Settings = {
+  tfsa_annual_limit: number;
+  tfsa_lifetime_limit: number;
+  tfsa_used_before_app: number;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  tfsa_annual_limit: 46000,
+  tfsa_lifetime_limit: 500000,
+  tfsa_used_before_app: 0,
+};
+
+/** SA tax year runs 1 March to end February. Returns [start, endExclusive] as ISO dates. */
+export function taxYear(today = todayISO()): { start: string; end: string; label: string } {
+  const y = Number(today.slice(0, 4));
+  const startYear = Number(today.slice(5, 7)) >= 3 ? y : y - 1;
+  return {
+    start: `${startYear}-03-01`,
+    end: `${startYear + 1}-03-01`,
+    label: `${startYear}/${String((startYear + 1) % 100).padStart(2, "0")}`,
+  };
+}
+
+/** Contributions that count toward the TFSA: categories of TFSA-flagged allocations, plus "TFSA". */
+export function tfsaContributions(txs: Transaction[], allocations: Allocation[]): Transaction[] {
+  const cats = new Set(["TFSA", ...allocations.filter((a) => a.tfsa).map((a) => a.ticker)]);
+  return txs.filter((t) => (t.kind === "investment" || t.kind === "saving") && cats.has(t.category));
+}
+
+/** Invested amount per allocation ticker vs its target share. */
+export function allocationActuals(txs: Transaction[], allocations: Allocation[]) {
+  const invested = new Map<string, number>();
+  for (const t of txs) if (t.kind === "investment") invested.set(t.category, (invested.get(t.category) ?? 0) + t.amount);
+  const rows = allocations.map((a) => ({ a, amount: invested.get(a.ticker) ?? 0 }));
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  return { total, rows: rows.map((r) => ({ ...r, pct: total ? (r.amount / total) * 100 : 0 })) };
+}
+
+export function addMonths(iso: string, n: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const last = new Date(y, m - 1 + n + 1, 0).getDate();
+  const dt = new Date(y, m - 1 + n, Math.min(d, last));
+  return `${monthKey(dt)}-${String(dt.getDate()).padStart(2, "0")}`;
+}

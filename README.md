@@ -9,6 +9,8 @@ Built with Next.js (App Router), Tailwind CSS and Supabase (auth + Postgres with
 - Quick add with big amount input and category chips (four kinds: earning, spending, saving, investing)
 - Dashboard: unallocated money this month, savings rate, month-on-month change, spending by category, 6-month trend
 - Goals: monthly caps (spending) or targets (saving, investing, earning), optionally per category, plus running-total goals with deadlines and a required-per-month hint
+- Plan: dated investing/saving steps (one-off or monthly) to tick off once your broker's recurring investment has run; ticking logs the transaction. Target vs actual allocation by ticker, and TFSA room for the tax year (1 Mar to end Feb) and lifetime
+- Accounts card for usernames and password hints (hints only, hidden until tapped)
 - History with filters, search, edit/delete and CSV export
 - Amounts in South African rand (ZAR)
 

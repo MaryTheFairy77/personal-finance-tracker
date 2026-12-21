@@ -4,28 +4,32 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFinance } from "./FinanceProvider";
 import { LoginScreen } from "./LoginScreen";
+import { todayISO } from "@/lib/finance";
 
 const NAV = [
   { href: "/", label: "Home", icon: "◔" },
   { href: "/history", label: "History", icon: "☰" },
   { href: "/add", label: "Add", icon: "+" },
+  { href: "/plan", label: "Plan", icon: "✓" },
   { href: "/goals", label: "Goals", icon: "◎" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { session, authReady } = useFinance();
+  const { session, authReady, planItems } = useFinance();
   const pathname = usePathname();
 
   if (!authReady) {
     return <div className="flex min-h-dvh items-center justify-center text-sm text-ink-soft">Loading…</div>;
   }
   if (!session) return <LoginScreen />;
+  const today = todayISO();
+  const dueCount = planItems.filter((p) => !p.done_on && p.due_on <= today).length;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <main className="flex-1 px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto grid max-w-md grid-cols-4">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             const isAdd = item.href === "/add";
@@ -33,7 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+                  className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
                     active ? "text-ink" : "text-ink-soft"
                   }`}
                 >
@@ -48,6 +52,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {item.icon}
                   </span>
                   {item.label}
+                  {item.href === "/plan" && dueCount > 0 && (
+                    <span className="absolute top-1 right-[calc(50%-18px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e0573b] px-1 text-[10px] font-bold text-white">
+                      {dueCount}
+                    </span>
+                  )}
                 </Link>
               </li>
             );

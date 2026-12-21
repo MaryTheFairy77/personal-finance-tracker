@@ -3,10 +3,11 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import type { Goal, Note, Transaction } from "@/lib/finance";
+import { DEFAULT_SETTINGS, todayISO, type Allocation, type Goal, type Note, type PlanItem, type Settings, type Transaction } from "@/lib/finance";
 
 type NewTransaction = Omit<Transaction, "id" | "created_at">;
 type NewGoal = Omit<Goal, "id" | "created_at">;
+export type NewPlanItem = Pick<PlanItem, "title" | "kind" | "category" | "amount" | "due_on">;
 
 type FinanceState = {
   session: Session | null;
@@ -18,6 +19,16 @@ type FinanceState = {
   notes: Note[];
   saveNote: (note: { title: string; body: string }, id?: string) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
+  planItems: PlanItem[];
+  allocations: Allocation[];
+  settings: Settings;
+  savePlanItems: (items: NewPlanItem[], id?: string) => Promise<void>;
+  deletePlanItem: (id: string) => Promise<void>;
+  completePlanItem: (item: PlanItem, amount: number, date?: string) => Promise<void>;
+  undoPlanItem: (item: PlanItem) => Promise<void>;
+  saveAllocation: (a: Omit<Allocation, "id" | "created_at">, id?: string) => Promise<void>;
+  deleteAllocation: (id: string) => Promise<void>;
+  saveSettings: (s: Settings) => Promise<void>;
   reload: () => Promise<void>;
   saveTransaction: (tx: NewTransaction, id?: string) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
@@ -48,12 +59,15 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [planItems, setPlanItems] = useState<PlanItem[]>([]);
+  const [allocations, setAllocations] = useState<Allocation[]>([]);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
     setLoading(true);
     setError(null);
-    const [txRes, goalRes, noteRes] = await Promise.all([
+    const [txRes, goalRes, noteRes, planRes, allocRes, setRes] = await Promise.all([
       supabase
         .from("finance_transactions")
         .select("id, kind, amount, category, note, occurred_on, created_at")
@@ -61,8 +75,22 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         .order("created_at", { ascending: false }),
       supabase.from("finance_goals").select("*").order("created_at", { ascending: true }),
       supabase.from("finance_notes").select("id, title, body, created_at").order("created_at", { ascending: true }),
+      supabase.from("finance_plan_items").select("*").order("due_on", { ascending: true }),
+      supabase.from("finance_allocations").select("*").order("created_at", { ascending: true }),
+      supabase.from("finance_settings").select("tfsa_annual_limit, tfsa_lifetime_limit, tfsa_used_before_app").maybeSingle(),
     ]);
-    const firstError = txRes.error ?? goalRes.error ?? noteRes.error;
+    const firstError = txRes.error ?? goalRes.error ?? noteRes.error ?? planRes.error ?? allocRes.error ?? setRes.error;
+    setPlanItems((planRes.data ?? []).map(asNumber) as PlanItem[]);
+    setAllocations((allocRes.data ?? []).map((a) => ({ ...a, target_pct: Number(a.target_pct) })) as Allocation[]);
+    setSettings(
+      setRes.data
+        ? {
+            tfsa_annual_limit: Number(setRes.data.tfsa_annual_limit),
+            tfsa_lifetime_limit: Number(setRes.data.tfsa_lifetime_limit),
+            tfsa_used_before_app: Number(setRes.data.tfsa_used_before_app),
+          }
+        : DEFAULT_SETTINGS,
+    );
     if (firstError) setError(firstError.message);
     setNotes((noteRes.data ?? []) as Note[]);
     setTransactions((txRes.data ?? []).map(asNumber) as Transaction[]);
@@ -87,6 +115,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         setTransactions([]);
         setGoals([]);
         setNotes([]);
+        setPlanItems([]);
+        setAllocations([]);
+        setSettings(DEFAULT_SETTINGS);
       }
     });
     return () => data.subscription.unsubscribe();
@@ -142,11 +173,62 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         check(await supabase.from("finance_notes").delete().eq("id", id));
         setNotes((all) => all.filter((n) => n.id !== id));
       },
+      planItems,
+      allocations,
+      settings,
+      savePlanItems: async (items, id) => {
+        check(
+          id
+            ? await supabase.from("finance_plan_items").update(items[0]).eq("id", id)
+            : await supabase.from("finance_plan_items").insert(items),
+        );
+        await reload();
+      },
+      deletePlanItem: async (id) => {
+        check(await supabase.from("finance_plan_items").delete().eq("id", id));
+        setPlanItems((all) => all.filter((p) => p.id !== id));
+      },
+      completePlanItem: async (item, amount, date = todayISO()) => {
+        const tx = await supabase
+          .from("finance_transactions")
+          .insert({ kind: item.kind, amount, category: item.category, note: item.title, occurred_on: date })
+          .select("id")
+          .single();
+        check(tx);
+        check(
+          await supabase
+            .from("finance_plan_items")
+            .update({ done_on: date, amount, transaction_id: tx.data!.id })
+            .eq("id", item.id),
+        );
+        await reload();
+      },
+      undoPlanItem: async (item) => {
+        if (item.transaction_id) check(await supabase.from("finance_transactions").delete().eq("id", item.transaction_id));
+        check(await supabase.from("finance_plan_items").update({ done_on: null, transaction_id: null }).eq("id", item.id));
+        await reload();
+      },
+      saveAllocation: async (a, id) => {
+        check(
+          id
+            ? await supabase.from("finance_allocations").update(a).eq("id", id)
+            : await supabase.from("finance_allocations").insert(a),
+        );
+        await reload();
+      },
+      deleteAllocation: async (id) => {
+        check(await supabase.from("finance_allocations").delete().eq("id", id));
+        setAllocations((all) => all.filter((a) => a.id !== id));
+      },
+      saveSettings: async (next) => {
+        check(await supabase.from("finance_settings").upsert({ ...next, updated_at: new Date().toISOString() }));
+        setSettings(next);
+      },
       signOut: async () => {
         await supabase.auth.signOut();
       },
     };
-  }, [session, authReady, loading, error, transactions, goals, notes, reload]);
+  }, [session, authReady, loading, error, transactions, goals, notes, planItems, allocations, settings, reload]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }

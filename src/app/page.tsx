@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AccountsCard } from "@/components/AccountsCard";
 import { useFinance } from "@/components/FinanceProvider";
+import { PlanRow } from "@/components/PlanRow";
 import { GoalBar, MonthSwitcher } from "@/components/ui";
 import {
   KIND_META,
@@ -15,11 +16,13 @@ import {
   monthKey,
   monthLabel,
   shiftMonth,
+  todayISO,
   totalsFor,
 } from "@/lib/finance";
 
 export default function Dashboard() {
-  const { transactions, goals, loading, error, signOut, session } = useFinance();
+  const { transactions, goals, planItems, loading, error, signOut, session } = useFinance();
+  const duePlan = planItems.filter((p) => !p.done_on && p.due_on <= todayISO());
   const [month, setMonth] = useState(monthKey(new Date()));
 
   const monthTxs = inMonth(transactions, month);
@@ -70,6 +73,22 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {duePlan.length > 0 && (
+        <section className="card p-0" style={{ borderColor: KIND_META.investment.color }}>
+          <div className="flex items-center justify-between px-4 pt-4 pb-1">
+            <h2 className="label">Plan steps due</h2>
+            <Link href="/plan" className="text-sm text-ink-soft underline underline-offset-4">
+              Open plan
+            </Link>
+          </div>
+          <ul className="divide-y divide-line">
+            {duePlan.map((p) => (
+              <PlanRow key={p.id} item={p} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="grid grid-cols-2 gap-3">
         {KINDS.map((k) => {
