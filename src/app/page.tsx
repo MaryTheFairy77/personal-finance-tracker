@@ -54,8 +54,9 @@ export default function Home() {
       )}
       {error && <p className="card text-sm text-danger">Couldn&apos;t load data: {error}</p>}
 
+      {!anchor && <BalanceCard />}
       <Hero key={`${period}-${m.label}`} m={m} />
-      <BalanceCard />
+      {anchor && <BalanceCard />}
 
       {due.length > 0 && (
         <section className="card p-0">

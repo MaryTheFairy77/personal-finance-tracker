@@ -28,10 +28,10 @@ export function Ring({ m }: { m: Model }) {
           strokeDashoffset={-fracs.slice(0, i).reduce((a, b) => a + b, 0) * C}
           transform="rotate(-90 92 92)" />
       ))}
-      <text x="92" y="90" textAnchor="middle" fontSize="23" fontWeight="700" fill="var(--color-ink)">{R(m.now)}</text>
-      <text x="92" y="108" textAnchor="middle" fontSize="11" fill="var(--color-ink-soft)">{m.known ? "available" : "in minus out"}</text>
+      <text x="92" y="90" textAnchor="middle" fontSize="23" fontWeight="700" fill="var(--color-ink)">{R(m.known ? m.now : m.out)}</text>
+      <text x="92" y="108" textAnchor="middle" fontSize="11" fill="var(--color-ink-soft)">{m.known ? "available" : "went out"}</text>
       <text x="92" y="123" textAnchor="middle" fontSize="11" fill="var(--color-ink-soft)">
-        {m.known || m.earned > 0 ? (unspent > 0 ? `${unspent}% unspent` : "overdrawn") : "no income logged"}
+        {m.known ? (m.now < 0 ? "overdrawn" : unspent > 0 ? `${unspent}% unspent` : "") : `${R(m.earned)} came in`}
       </text>
     </svg>
   );
@@ -49,7 +49,7 @@ export function Bridge({ m }: { m: Model }) {
   if (m.known) rows.push({ label: m.workedOut ? "Start + transfers" : "Opened", a: 0, b: run, color: "var(--color-ink-soft)", value: run });
   if (m.earned) step("Earned", m.earned, STRATA.earn.color);
   m.outs.forEach((o) => step(o.label, -o.value, o.color));
-  total(m.known ? "Today" : "Net");
+  total(m.known ? "Today" : "In minus out");
   m.pred.forEach((p) => step(p.label, -p.value, p.color, true));
   if (m.pred.length) total("Predicted", true);
   const lo = Math.min(0, ...rows.flatMap((r) => [r.a, r.b]));
@@ -80,7 +80,7 @@ export function Hero({ m }: { m: Model }) {
       <button className="block w-full" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Ring m={m} />
         <span className="mt-2 flex justify-between gap-2 text-sm">
-          <span className="text-ink-soft">{m.known ? `${m.workedOut ? "Start + transfers" : "Opened"} ${R(m.open)}` : `In ${R(m.earned)}`} · out {R(m.out)}</span>
+          <span className="text-ink-soft">{m.known ? `${m.workedOut ? "Start + transfers" : "Opened"} ${R(m.open)}` : `In ${R(m.earned)}`}{m.known ? ` · out ${R(m.out)}` : ""}</span>
           {m.pred.length > 0 && <span className="shrink-0 font-semibold" style={{ color: WARN }}>≈ {R(m.predicted)} by end</span>}
         </span>
         <span className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-ink-soft">
