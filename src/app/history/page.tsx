@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useFinance } from "@/components/FinanceProvider";
 import { KindPill } from "@/components/ui";
+import { STRATA, stratum } from "@/lib/strata";
 import { KIND_META, KINDS, type Kind, type Transaction, money } from "@/lib/finance";
 
 export default function HistoryPage() {
@@ -52,7 +53,7 @@ function History() {
   return (
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">History</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
         <div className="flex gap-3 text-sm text-ink-soft">
           <Link href="/import" className="underline underline-offset-4">
             Import
@@ -109,7 +110,7 @@ function History() {
                       {t.note && <span className="truncate text-xs text-ink-soft">{t.note}</span>}
                     </div>
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums" style={{ color: KIND_META[t.kind].color }}>
+                  <span className="shrink-0 font-semibold tabular-nums" style={{ color: STRATA[stratum(t)].color }}>
                     {t.kind === "expense" ? "−" : t.kind === "income" ? "+" : ""}
                     {money(t.amount, true)}
                   </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { GoalsSection } from "@/components/Goals";
 import { type NewPlanItem, useFinance } from "@/components/FinanceProvider";
 import { PlanRow, fmtDate } from "@/components/PlanRow";
 import {
@@ -47,6 +48,7 @@ export default function PlanPage() {
       {upcoming.length > 0 && <PlanList title="Next 30 days" items={upcoming} />}
       {later.length > 0 && <PlanList title="Later" items={later} />}
 
+      <GoalsSection />
       <AllocationCard />
       <TfsaCard />
 

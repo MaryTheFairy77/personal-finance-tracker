@@ -8,10 +8,10 @@ import { todayISO } from "@/lib/finance";
 
 const NAV = [
   { href: "/", label: "Home", icon: "◔" },
-  { href: "/history", label: "History", icon: "☰" },
+  { href: "/history", label: "Activity", icon: "☰" },
   { href: "/add", label: "Add", icon: "+" },
-  { href: "/plan", label: "Plan", icon: "✓" },
-  { href: "/goals", label: "Goals", icon: "◎" },
+  { href: "/mappy", label: "Mappy", icon: "💬" },
+  { href: "/plan", label: "Plan", icon: "◎" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -49,7 +49,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     }
                     aria-hidden
                   >
-                    {item.icon}
+                    {item.href === "/mappy" ? (
+                      <svg viewBox="0 0 22 20" width="22" height="20" fill="var(--color-investment)">
+                        <path d="M1 3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 5v-5a3 3 0 0 1-3-3z" />
+                        <g fill="#fff"><circle cx="7" cy="7.5" r="1.5" /><circle cx="11" cy="7.5" r="1.5" /><circle cx="15" cy="7.5" r="1.5" /></g>
+                      </svg>
+                    ) : (
+                      item.icon
+                    )}
                   </span>
                   {item.label}
                   {item.href === "/plan" && dueCount > 0 && (
