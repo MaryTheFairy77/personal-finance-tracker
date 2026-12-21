@@ -6,6 +6,7 @@ import { AccountsCard } from "@/components/AccountsCard";
 import { CalendarHeat, Donut, GoalRings, KindMultiples, MoneyFlow, Ribbon, Sparkline, WealthArea } from "@/components/charts";
 import { useFinance } from "@/components/FinanceProvider";
 import { PlanRow } from "@/components/PlanRow";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { MonthSwitcher } from "@/components/ui";
 import {
   KIND_META,
@@ -86,9 +87,12 @@ export default function Dashboard() {
           <p className="text-sm text-ink-soft">{name ? `Hi ${name[0].toUpperCase()}${name.slice(1)}` : "Money Map"}</p>
           <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
         </div>
-        <button onClick={signOut} className="text-xs text-ink-soft underline underline-offset-4">
-          Sign out
-        </button>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <button onClick={signOut} className="text-xs text-ink-soft underline underline-offset-4">
+            Sign out
+          </button>
+        </div>
       </header>
 
       <div className="flex justify-center">

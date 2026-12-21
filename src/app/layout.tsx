@@ -17,15 +17,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1013" },
-  ],
+  themeColor: "#0e1013",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-ZA" className={inter.variable}>
+    <html lang="en-ZA" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Apply a saved light-mode choice before paint (dark is the default). */}
+        <script
+          dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}` }}
+        />
+      </head>
       <body className="antialiased">
         <FinanceProvider>
           <AppShell>{children}</AppShell>

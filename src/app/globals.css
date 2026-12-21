@@ -18,8 +18,8 @@
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark is the default; html.light switches to the light palette. */
+html:not(.light) {
     --color-bg: #0e1013;
     --color-card: #17191d;
     --color-ink: #e8eaed;
@@ -32,10 +32,14 @@
     --color-investment: #9a5cf0;
     --color-danger: #ff5a4a;
   }
-}
 
 html {
   -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
 }
 
 body {
