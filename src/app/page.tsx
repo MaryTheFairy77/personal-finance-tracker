@@ -8,6 +8,7 @@ import { useFinance } from "@/components/FinanceProvider";
 import { Hero, Visuals } from "@/components/home";
 import { PlanRow } from "@/components/PlanRow";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TripCard } from "@/components/TripCard";
 import { ZakatCard } from "@/components/ZakatCard";
 import { todayISO } from "@/lib/finance";
 import { model, range, shift, toDate, type Period } from "@/lib/strata";
@@ -15,12 +16,12 @@ import { model, range, shift, toDate, type Period } from "@/lib/strata";
 const PERIODS: [Period, string][] = [["week", "Week"], ["month", "Month"], ["year", "Year"], ["life", "Lifetime"]];
 
 export default function Home() {
-  const { statTransactions: txs, planItems, anchor, error, signOut } = useFinance();
+  const { statTransactions: txs, planItems, anchor, trip, error, signOut } = useFinance();
   const today = toDate(todayISO());
   const first = txs.length ? toDate(txs[txs.length - 1].occurred_on) : today;
   const [period, setPeriod] = useState<Period>("month");
   const [at, setAt] = useState(today);
-  const m = model(txs, planItems, anchor, period, at, first, today);
+  const m = model(txs, planItems, anchor, period, at, first, today, trip);
   const due = planItems.filter((p) => !p.done_on && p.due_on <= todayISO());
   const step = (n: number) => {
     const next = shift(period, at, n);
@@ -58,6 +59,8 @@ export default function Home() {
       {!anchor && <BalanceCard />}
       <Hero key={`${period}-${m.label}`} m={m} />
       {anchor && <BalanceCard />}
+
+      <TripCard />
 
       {due.length > 0 && (
         <section className="card p-0">
