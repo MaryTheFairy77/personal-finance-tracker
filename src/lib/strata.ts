@@ -1,4 +1,5 @@
 import type { PlanItem, Transaction } from "./finance";
+import { tripStatus, type Trip } from "./trip";
 
 /** Spending-first colour groups. Earning is a neutral baseline. */
 export type Stratum = "earn" | "ess" | "food" | "lux" | "subs" | "give" | "sav" | "inv";
@@ -15,7 +16,7 @@ export const STRATA: Record<Stratum, { label: string; color: string }> = {
 export const SPEND: Stratum[] = ["ess", "food", "lux", "subs", "give"];
 export const OUT: Stratum[] = [...SPEND, "sav", "inv"];
 
-const LUXURY = ["Shopping", "Travel", "Entertainment", "Personal care", "Card purchase", "Other"];
+const LUXURY = ["Japan", "Shopping", "Travel", "Entertainment", "Personal care", "Card purchase", "Other"];
 export function stratum(t: Pick<Transaction, "kind" | "category">): Stratum {
   if (t.kind === "income") return "earn";
   if (t.kind === "saving") return "sav";
@@ -81,7 +82,7 @@ const signed = (t: Transaction) => (t.kind === "income" ? t.amount : -t.amount);
 
 export type Model = ReturnType<typeof model>;
 
-export function model(txs: Transaction[], plan: PlanItem[], anchor: Anchor | null, period: Period, at: Date, first: Date, today: Date) {
+export function model(txs: Transaction[], plan: PlanItem[], anchor: Anchor | null, period: Period, at: Date, first: Date, today: Date, trip?: Trip) {
   const r = range(period, at, first, today);
   const list = inRange(txs, r.start, r.end);
   const current = r.start <= today && today < r.end;
@@ -103,7 +104,15 @@ export function model(txs: Transaction[], plan: PlanItem[], anchor: Anchor | nul
       .reduce((n, p) => n + Number(p.amount), 0);
     const since = addDays(today, -90);
     const daily = spendOf(inRange(txs, since, today)) / Math.max(1, Math.min(90, daysBetween(since < first ? first : since, today)));
-    const usual = daily * Math.max(0, daysBetween(today, r.end) - 1);
+    // Days away come out of the trip budget, not the usual daily spend.
+    const away = trip ? tripStatus(trip, txs, today) : null;
+    const tomorrow = addDays(today, 1);
+    const awayDays = away
+      ? Math.max(0, daysBetween(away.from > tomorrow ? away.from : tomorrow, away.end < r.end ? away.end : r.end))
+      : 0;
+    const usual = daily * Math.max(0, daysBetween(today, r.end) - 1 - awayDays);
+    if (away && awayDays > 0 && away.left > 0)
+      pred.push({ label: trip!.name, value: (away.left * awayDays) / Math.max(1, Math.min(away.daysLeft, daysBetween(tomorrow, away.end))), color: STRATA.lux.color });
     if (planned > 0) pred.push({ label: "Planned", value: planned, color: STRATA.sav.color });
     if (usual >= 1) pred.push({ label: "Usual spend", value: usual, color: STRATA.food.color });
   }

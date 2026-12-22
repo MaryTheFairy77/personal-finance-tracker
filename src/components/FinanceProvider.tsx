@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import type { Anchor } from "@/lib/strata";
+import { DEFAULT_TRIP, type Trip } from "@/lib/trip";
 import { DEFAULT_SETTINGS, todayISO, type Allocation, type Goal, type Note, type PlanItem, type Settings, type Transaction } from "@/lib/finance";
 
 type NewTransaction = Omit<Transaction, "id" | "created_at">;
@@ -45,6 +46,8 @@ type FinanceState = {
   /** zakat owed for the lunar year starting on `from` */
   zakat: Zakat | null;
   saveZakat: (z: Zakat) => Promise<void>;
+  trip: Trip;
+  saveTrip: (t: Trip) => Promise<void>;
 };
 export type Zakat = { due: number; from: string };
 
@@ -75,6 +78,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [demoAnchor, setDemoAnchor] = useState<Anchor | null>(null);
   const [demoZakat, setDemoZakat] = useState<Zakat | null>(null);
+  const [demoTrip, setDemoTrip] = useState<Trip | null>(null);
 
   const reload = useCallback(async () => {
     const supabase = getSupabase();
@@ -165,6 +169,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       saveZakat: async (zakat) => {
         if (process.env.NEXT_PUBLIC_DEMO === "1") return setDemoZakat(zakat);
         check(await supabase.auth.updateUser({ data: { zakat } }));
+      },
+      trip: demoTrip ?? (session?.user.user_metadata?.trip as Trip | undefined) ?? DEFAULT_TRIP,
+      saveTrip: async (trip) => {
+        if (process.env.NEXT_PUBLIC_DEMO === "1") return setDemoTrip(trip);
+        check(await supabase.auth.updateUser({ data: { trip } }));
       },
       session,
       authReady,
@@ -278,7 +287,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut();
       },
     };
-  }, [session, authReady, loading, error, transactions, goals, notes, planItems, allocations, settings, demoAnchor, demoZakat, reload]);
+  }, [session, authReady, loading, error, transactions, goals, notes, planItems, allocations, settings, demoAnchor, demoZakat, demoTrip, reload]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }

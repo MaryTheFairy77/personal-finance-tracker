@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { GoalsSection } from "@/components/Goals";
 import { ZakatCard } from "@/components/ZakatCard";
+import { TripCard } from "@/components/TripCard";
 import { type NewPlanItem, useFinance } from "@/components/FinanceProvider";
 import { PlanRow, fmtDate } from "@/components/PlanRow";
 import {
@@ -49,6 +50,7 @@ export default function PlanPage() {
       {upcoming.length > 0 && <PlanList title="Next 30 days" items={upcoming} />}
       {later.length > 0 && <PlanList title="Later" items={later} />}
 
+      <TripCard />
       <GoalsSection />
       <ZakatCard />
       <AllocationCard />
