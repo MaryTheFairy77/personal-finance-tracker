@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Palette validated (dataviz validator) on #fbfbf8 light and #141110 dark surfaces.
-   Kind colours: earning green, spending orange, saving blue, investing purple. */
+   Earning is a neutral baseline; warm colours are money used now, cool colours money for later. */
 @theme {
   --color-bg: #f3f4f6;
   --color-card: #ffffff;
@@ -9,7 +9,11 @@
   --color-ink-soft: #6b7280;
   --color-line: #e3e5e9;
   --color-hero: #1c2128;
-  --color-income: #119c45;
+  --color-income: #7b828c;
+  --color-ess: #b8860b;
+  --color-lux: #d63a40;
+  --color-subs: #bd2f86;
+  --color-give: #15803d;
   --color-expense: #ee5a00;
   --color-saving: #1e95ea;
   --color-investment: #6f2dbd;
@@ -26,7 +30,11 @@ html:not(.light) {
     --color-ink-soft: #9aa0a8;
     --color-line: #272b31;
     --color-hero: #20242b;
-    --color-income: #18b04f;
+    --color-income: #9aa0a8;
+    --color-ess: #d9a92c;
+    --color-lux: #e5484d;
+    --color-subs: #d6409f;
+    --color-give: #22a35a;
     --color-expense: #f2640c;
     --color-saving: #3c9ff2;
     --color-investment: #9a5cf0;

@@ -34,6 +34,8 @@ export function demoData() {
   const planItems: PlanItem[] = [
     { id: "p1", title: "Move lump sum into TargetSave", kind: "saving", category: "TargetSave", amount: 6774, due_on: "2026-12-01", done_on: null, transaction_id: null, created_at: "" },
   ];
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  for (let i = tx.length - 1; i >= 0; i--) if (tx[i].occurred_on > today) tx.splice(i, 1);
   tx.sort((a, b) => b.occurred_on.localeCompare(a.occurred_on));
   return { tx, goals, notes, allocations, planItems };
 }

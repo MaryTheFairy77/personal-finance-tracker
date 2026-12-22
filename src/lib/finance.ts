@@ -30,6 +30,8 @@ export const DEFAULT_CATEGORIES: Record<Kind, string[]> = {
     "Shopping",
     "Health",
     "Education",
+    "Charity",
+    "Zakat",
     "Entertainment",
     "Bank fees",
     "Other",
